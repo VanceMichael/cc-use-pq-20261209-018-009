@@ -71,13 +71,20 @@ export function checkService(service: Service): void {
   }
 }
 
-function writeMark(writer: Writer, mark: Mark): void {
+export function encodeMark(writer: Writer, mark: Mark): void {
   const flags = (mark.boards ? boardBit : 0) | (mark.alights ? alightBit : 0);
   writer.text(mark.station, 24)
     .text(mark.name, 96)
     .u16(mark.arrival ?? absent)
     .u16(mark.departure ?? absent)
     .u8(flags);
+}
+
+/** 单条停站记录的规范字节（与行程帧内的编码完全一致）。 */
+export function encodeMarkBytes(mark: Mark): Buffer {
+  const writer = new Writer(limits.frameBytes);
+  encodeMark(writer, mark);
+  return writer.finish();
 }
 
 export function encodeService(service: Service): Buffer {
@@ -87,7 +94,7 @@ export function encodeService(service: Service): Buffer {
     .u16(service.firstDay).u16(service.lastDay).u8(service.daysOfWeek)
     .u8(service.marks.length);
   for (const mark of service.marks) {
-    writeMark(writer, mark);
+    encodeMark(writer, mark);
   }
   return writer.finish();
 }
@@ -109,6 +116,11 @@ function readMark(reader: Reader): Mark {
     boards: Boolean(flags & boardBit),
     alights: Boolean(flags & alightBit),
   };
+}
+
+/** 读取一条停站记录；窄领用件的站段切片复用同一编码与位定义。 */
+export function decodeMarkRecord(reader: Reader): Mark {
+  return readMark(reader);
 }
 
 export function decodeService(payload: Buffer, base = 0): Service {

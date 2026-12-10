@@ -177,3 +177,18 @@ export function verifyReceipt(bytes: Buffer): VerifiedReceipt {
     receiptFingerprint: hexDigest(bytes),
   };
 }
+
+// 窄领用件（XCUT）与旧 XCVR 交接件同属领用交接；在此转出同一套入口，
+// 便于既有交接模块的调用方按名称取用选择性站段交付能力。
+export {
+  makeCut,
+  verifyCut,
+  makeCutFromBookBytes,
+  cutRegistrationForBook,
+  buildCutCommitment,
+  makeNarrowReceipt,
+  verifyNarrowReceipt,
+  makeSlip,
+  verifySlip,
+} from './cut.js';
+export type { CutRequest, VerifiedCut, CutRegistration, CutSource } from './cut.js';
